@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus - Your AI Assistant</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div id="app" class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <button class="new-chat-btn" onclick="createNewChat()">
+                    <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                    New Chat
+                </button>
+            </div>
+            <div class="history-container" id="historyList">
+                <!-- History items will be injected here -->
+            </div>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">?</div>
+                    <span>Guest User</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="mobile-header">
+                <button class="icon-btn" onclick="toggleSidebar()">
+                    <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+                </button>
+                <div class="nexus-star small"></div>
+            </div>
+
+            <div class="container">
+                <!-- Header -->
+                <header class="header" id="mainHeader">
+                    <div class="nexus-star"></div>
+                    <h1>Meet Nexus, your personal AI assistant</h1>
+                </header>
+
+                <!-- Chat History -->
+                <div id="chatHistory" class="chat-history">
+                    <!-- Messages will be injected here -->
+                </div>
+
+                <div id="mediaPreview" class="media-preview"></div>
+
+                <!-- Floating Tool Menu -->
+                <div id="toolMenu" class="tool-menu">
+                    <div class="menu-item" id="menuPhotos">
+                        <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                        <span>Photos</span>
+                    </div>
+                    <div class="menu-item" id="menuCategory">
+                        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                        <span>Camera</span>
+                    </div>
+                    <div class="menu-item" id="menuFiles">
+                        <svg viewBox="0 0 24 24"><path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5V6H9v10.5c0 2.48 2.02 4.5 4.5 4.5s4.5-2.02 4.5-4.5V5c0-3.04-2.46-5.5-5.5-5.5S7 1.96 7 5v12.5c0 4.69 3.81 8.5 8.5 8.5s8.5-3.81 8.5-8.5V6h-1.5z"/></svg>
+                        <span>Files</span>
+                    </div>
+                </div>
+
+                <!-- Input Section -->
+                <div class="input-wrapper" id="inputWrapper">
+                    <div class="input-container">
+                        <div class="input-top">
+                            <textarea placeholder="Ask Nexus 3" id="promptInput" rows="1"></textarea>
+                        </div>
+                        <div class="input-bottom">
+                            <div class="input-actions-left">
+                                <input type="file" id="fileInput" multiple style="display: none;">
+                                <input type="file" id="photoInput" accept="image/*" multiple style="display: none;">
+                                <button class="icon-btn" id="addBtn" title="Tools">
+                                    <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                                </button>
+                                <button class="tools-btn" title="Tools">
+                                    <svg viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.5 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>
+                                    Tools
+                                </button>
+                            </div>
+                            <div class="input-actions-right">
+                                <div class="fast-selector">
+                                    <span>Fast</span>
+                                    <svg viewBox="0 0 24 24" style="width: 14px; height: 14px;"><path d="M7 10l5 5 5-5z"/></svg>
+                                </div>
+                                <button class="icon-btn" id="micBtn" title="Voice Input">
+                                    <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+                                </button>
+                                <button class="icon-btn" id="sendBtn" title="Send Message">
+                                    <svg viewBox="0 0 24 24" style="fill: #8ab4f8;"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Suggestion Chips -->
+                    <div class="chips-container" id="chipsContainer">
+                        <button class="chip">Write</button>
+                        <button class="chip">Plan</button>
+                        <button class="chip">Research</button>
+                        <button class="chip">Learn</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Camera Modal (unchanged) -->
+    <div id="cameraModal" class="modal">
+        <div class="modal-content">
+            <video id="video" autoplay playsinline></video>
+            <div class="modal-actions">
+                <button id="snapBtn" class="action-btn">Snap Photo</button>
+                <button id="closeCameraBtn" class="action-btn secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const promptInput = document.getElementById('promptInput');
+        const chatHistory = document.getElementById('chatHistory');
+        const mainHeader = document.getElementById('mainHeader');
+        const chipsContainer = document.getElementById('chipsContainer');
+        const inputWrapper = document.getElementById('inputWrapper');
+        const sendBtn = document.getElementById('sendBtn');
+        const micBtn = document.getElementById('micBtn');
+        const addBtn = document.getElementById('addBtn');
+        const toolMenu = document.getElementById('toolMenu');
+        const fileInput = document.getElementById('fileInput');
+        const photoInput = document.getElementById('photoInput');
+        const mediaPreview = document.getElementById('mediaPreview');
+        const photoMenu = document.getElementById('menuPhotos');
+        const categoryMenu = document.getElementById('menuCategory');
+        const filesMenu = document.getElementById('menuFiles');
+        const cameraModal = document.getElementById('cameraModal');
+        const video = document.getElementById('video');
+        const snapBtn = document.getElementById('snapBtn');
+        const closeCameraBtn = document.getElementById('closeCameraBtn');
+        const historyList = document.getElementById('historyList');
+        const sidebar = document.getElementById('sidebar');
+
+        let isChatStarted = false;
+        let isRecording = false;
+        let attachedFiles = [];
+        let currentChatId = null;
+        let history = JSON.parse(localStorage.getItem('nexus_history') || '[]');
+
+        // --- History Management ---
+        function renderHistory() {
+            historyList.innerHTML = '';
+            history.forEach(chat => {
+                const item = document.createElement('div');
+                item.className = `history-item ${chat.id === currentChatId ? 'active' : ''}`;
+                item.innerHTML = `
+                    <svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 10H3V8h18v8z"/></svg>
+                    <span>${chat.title}</span>
+                `;
+                item.onclick = () => loadChat(chat.id);
+                historyList.appendChild(item);
+            });
+        }
+
+        function createNewChat() {
+            currentChatId = Date.now().toString();
+            isChatStarted = false;
+            chatHistory.innerHTML = '';
+            mainHeader.classList.remove('chat-mode');
+            chipsContainer.style.display = 'flex';
+            chatHistory.classList.remove('visible');
+            inputWrapper.classList.remove('chat-mode');
+            promptInput.value = '';
+            renderHistory();
+        }
+
+        function loadChat(id) {
+            const chat = history.find(c => c.id === id);
+            if (!chat) return;
+            currentChatId = id;
+            isChatStarted = true;
+            chatHistory.innerHTML = '';
+            startChatMode();
+            chat.messages.forEach(msg => appendMessage(msg.text, msg.role, msg.hasFiles, false));
+            renderHistory();
+            if (window.innerWidth < 768) toggleSidebar();
+        }
+
+        function saveCurrentChat(text, role, hasFiles) {
+            let chat = history.find(c => c.id === currentChatId);
+            if (!chat) {
+                chat = {
+                    id: currentChatId,
+                    title: text.substring(0, 30) + (text.length > 30 ? '...' : ''),
+                    messages: []
+                };
+                history.unshift(chat);
+            }
+            chat.messages.push({ text, role, hasFiles });
+            localStorage.setItem('nexus_history', JSON.stringify(history));
+            renderHistory();
+        }
+
+        function toggleSidebar() {
+            sidebar.classList.toggle('active');
+        }
+
+        // --- Tool Menu Logic ---
+        addBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toolMenu.classList.toggle('active');
+        });
+
+        document.addEventListener('click', () => {
+            toolMenu.classList.remove('active');
+        });
+
+        photoMenu.addEventListener('click', () => photoInput.click());
+        filesMenu.addEventListener('click', () => fileInput.click());
+        categoryMenu.addEventListener('click', openCamera);
+
+        // --- File/Media Handling ---
+        const handleFiles = (files) => {
+            files.forEach(file => {
+                if (attachedFiles.length < 5) {
+                    attachedFiles.push(file);
+                    renderPreviews();
+                }
+            });
+        };
+
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(Array.from(e.target.files));
+            fileInput.value = '';
+        });
+
+        photoInput.addEventListener('change', (e) => {
+            handleFiles(Array.from(e.target.files));
+            photoInput.value = '';
+        });
+
+        function renderPreviews() {
+            mediaPreview.innerHTML = '';
+            attachedFiles.forEach((file, index) => {
+                const preview = document.createElement('div');
+                preview.className = 'preview-item';
+                
+                if (file.type.startsWith('image/')) {
+                    const img = document.createElement('img');
+                    img.src = URL.createObjectURL(file);
+                    preview.appendChild(img);
+                } else {
+                    const icon = document.createElement('div');
+                    icon.className = 'file-icon';
+                    icon.innerText = '📄';
+                    preview.appendChild(icon);
+                }
+
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'remove-preview';
+                removeBtn.innerHTML = '&times;';
+                removeBtn.onclick = () => {
+                    attachedFiles.splice(index, 1);
+                    renderPreviews();
+                };
+                preview.appendChild(removeBtn);
+                mediaPreview.appendChild(preview);
+            });
+            mediaPreview.style.display = attachedFiles.length > 0 ? 'flex' : 'none';
+        }
+
+        // --- Camera Handling ---
+        let stream = null;
+        async function openCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = stream;
+                cameraModal.style.display = 'flex';
+            } catch (err) {
+                alert('Camera access denied or not available.');
+            }
+        }
+
+        snapBtn.addEventListener('click', () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            
+            canvas.toBlob((blob) => {
+                const file = new File([blob], `camera_${Date.now()}.jpg`, { type: 'image/jpeg' });
+                attachedFiles.push(file);
+                renderPreviews();
+                closeCamera();
+            }, 'image/jpeg');
+        });
+
+        function closeCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            cameraModal.style.display = 'none';
+        }
+        closeCameraBtn.addEventListener('click', closeCamera);
+
+        // --- Voice & Sound ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playBeep(frequency, duration) {
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.value = frequency;
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + duration);
+        }
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+
+            recognition.onstart = () => {
+                isRecording = true;
+                micBtn.classList.add('recording');
+                playBeep(660, 0.1);
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                promptInput.value = transcript;
+                promptInput.style.height = 'auto';
+                promptInput.style.height = (promptInput.scrollHeight) + 'px';
+                setTimeout(handleSend, 500);
+            };
+
+            recognition.onerror = (event) => {
+                isRecording = false;
+                micBtn.classList.remove('recording');
+            };
+
+            recognition.onend = () => {
+                isRecording = false;
+                micBtn.classList.remove('recording');
+                playBeep(440, 0.1);
+            };
+        } else {
+            micBtn.style.display = 'none';
+        }
+
+        micBtn.addEventListener('click', () => {
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
+        });
+
+        // --- Core Chat Logic ---
+        function startChatMode() {
+            if (isChatStarted) return;
+            isChatStarted = true;
+            mainHeader.classList.add('chat-mode');
+            chipsContainer.style.display = 'none';
+            chatHistory.classList.add('visible');
+            inputWrapper.classList.add('chat-mode');
+        }
+
+        function appendMessage(text, role, hasFiles = false, save = true) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${role}-message`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerText = text;
+            
+            if (hasFiles) {
+                const fileNote = document.createElement('div');
+                fileNote.className = 'file-note';
+                fileNote.innerText = '📎 Files attached';
+                msgDiv.appendChild(fileNote);
+            }
+
+            msgDiv.appendChild(contentDiv);
+            chatHistory.appendChild(msgDiv);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+
+            if (save) saveCurrentChat(text, role, hasFiles);
+        }
+
+        async function handleSend() {
+            if (!currentChatId) currentChatId = Date.now().toString();
+            const message = promptInput.value.trim();
+            if (!message && attachedFiles.length === 0) return;
+
+            startChatMode();
+            appendMessage(message || 'Sent files', 'user', attachedFiles.length > 0);
+            
+            const formData = new FormData();
+            formData.append('message', message || 'Analyze these files.');
+            attachedFiles.forEach(file => {
+                formData.append('files', file);
+            });
+
+            promptInput.value = '';
+            promptInput.style.height = 'auto';
+            attachedFiles = [];
+            renderPreviews();
+
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message ai-message typing';
+            typingDiv.innerText = 'Nexus is thinking...';
+            chatHistory.appendChild(typingDiv);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+
+            try {
+                const response = await fetch('/chat', { method: 'POST', body: formData });
+                const data = await response.json();
+                chatHistory.removeChild(typingDiv);
+                appendMessage(data.response, 'ai');
+            } catch (error) {
+                console.error('Error:', error);
+                chatHistory.removeChild(typingDiv);
+                appendMessage('Sorry, something went wrong.', 'ai');
+            }
+        }
+
+        promptInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+            }
+        });
+
+        sendBtn.addEventListener('click', handleSend);
+
+        promptInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+
+        // Initialize History
+        renderHistory();
+        if (history.length > 0) {
+            // Optional: load last chat or just stay in New Chat
+            // loadChat(history[0].id);
+        } else {
+            createNewChat();
+        }
+    </script>
+</body>
+</body>
+</body>
+</html>
